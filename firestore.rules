@@ -1,0 +1,25 @@
+rules_version = '2';
+
+// Firestore security rules for the UNIParking prototype.
+// Paste these into Firebase console > Firestore Database > Rules > Publish.
+//
+// Prototype only: anyone with the app can read and write.
+// The rules stop car park numbers going below 0 or above the capacity.
+// A real version would add UNIMAS login so each user can only change their own reservation
+// (see Future Work).
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /lots/{lotId} {
+      allow read: if true;
+      allow create, update: if request.resource.data.occupied is int
+                            && request.resource.data.occupied >= 0
+                            && request.resource.data.occupied <= request.resource.data.capacity;
+    }
+
+    match /reservations/{deviceId} {
+      allow read, write: if true;
+    }
+  }
+}
